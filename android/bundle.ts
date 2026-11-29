@@ -12,6 +12,7 @@
 import { $ } from "bun";
 import { rm, mkdir, readdir, cp } from "node:fs/promises";
 import { randomBytes } from "node:crypto";
+import { dirname } from "node:path";
 
 process.chdir(import.meta.dir);
 $.throws(true);
@@ -26,21 +27,21 @@ const MIN_SDK = 26;
 const name = "teeth";
 const pkg = "com.github.lordvlad.teeth";
 
-/** Highest installed `<prefix><n>...` directory whose number is >= min. */
-async function newest(dir: string, re: RegExp, min: number): Promise<string> {
-  const found = (await readdir(dir)).map(d => ({ d, m: re.exec(d) })).filter(x => x.m && Number(x.m[1]) >= min);
-  found.sort((a, b) => Number(b.m![1]) - Number(a.m![1]) || b.d.localeCompare(a.d, undefined, { numeric: true }));
-  if (!found.length) throw new Error(`no entry matching ${re} >= ${min} in ${dir}`);
+/** Stable `<prefix><n>...` directory with n >= min, closest to min (newest minor first): the bundle is built against the SDK it targets, never a beta. */
+async function pick(dir: string, re: RegExp, min: number): Promise<string> {
+  const found = (await readdir(dir)).map(d => ({ d, m: re.exec(d) })).filter(x => x.m && Number(x.m[1]) >= min && !/alpha|beta|rc|preview/i.test(x.d));
+  found.sort((a, b) => Number(a.m![1]) - Number(b.m![1]) || b.d.localeCompare(a.d, undefined, { numeric: true }));
+  if (!found.length) throw new Error(`no stable entry matching ${re} >= ${min} in ${dir}`);
   return `${dir}/${found[0]!.d}`;
 }
-const platform = await newest(`${sdk}/platforms`, /^android-(\d+)/, TARGET_SDK);
-const bt = await newest(`${sdk}/build-tools`, /^(\d+)\./, TARGET_SDK);
+const platform = await pick(`${sdk}/platforms`, /^android-(\d+)/, TARGET_SDK);
+const bt = await pick(`${sdk}/build-tools`, /^(\d+)\./, TARGET_SDK);
 const jar = `${platform}/android.jar`;
 console.log(`platform ${platform.split("/").pop()}, build-tools ${bt.split("/").pop()}, versionCode ${version}`);
 
 if (!(await Bun.file(bundletool).exists())) {
   console.log(`Downloading bundletool ${BUNDLETOOL_VERSION}...`);
-  await mkdir(`${bundletool}/..`, { recursive: true });
+  await mkdir(dirname(bundletool), { recursive: true });
   await $`curl -fsSL -o ${bundletool} https://github.com/google/bundletool/releases/download/${BUNDLETOOL_VERSION}/bundletool-all-${BUNDLETOOL_VERSION}.jar`;
 }
 
