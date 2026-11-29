@@ -17,4 +17,4 @@ Einfach und sicher
 • Große Tasten, fast ohne Text.
 
 Freiwillige Spende
-Wer möchte, kann den Entwickler unterstützen: Das Herz unten rechts ist durch eine Rechenaufgabe für Erwachsene gesichert und öffnet eine PayPal-Seite im Browser.
+Wer möchte, kann den Entwickler unterstützen: Das Herz unten rechts ist durch eine Rechenaufgabe für Erwachsene gesichert und öffnet eine Ko-fi-Seite im Browser.

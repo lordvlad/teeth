@@ -19,6 +19,7 @@ const fraction = Number(opt("fraction", "0"));
 const dryRun = args.includes("--dry-run");
 const notes = [...opt("notes", process.env.RELEASE_NOTES ?? "").trim()].slice(0, 500).join("");
 const aabPath = opt("aab", "dist/teeth.aab");
+const promote = opt("version-code", ""); // promote an already uploaded build to the track instead of uploading the aab
 if (!["draft", "completed"].includes(requested)) throw new Error(`--status must be draft or completed, got ${requested}`);
 if (fraction !== 0 && !(fraction > 0 && fraction < 1)) throw new Error(`--fraction must be between 0 and 1, got ${fraction}`);
 
@@ -29,11 +30,17 @@ async function release(status: "draft" | "completed"): Promise<void> {
   const edit = await call<{ id: string }>("POST", `${api}/edits`, "{}", json);
   console.log(`edit ${edit.id} opened`);
   try {
-    const aab = Bun.file(aabPath);
-    console.log(`uploading ${aabPath} (${(aab.size / 1024).toFixed(1)} KB)...`);
-    const bundle = await call<{ versionCode: number; sha256: string }>("POST", `${upload}/edits/${edit.id}/bundles?uploadType=media`,
-      new Uint8Array(await aab.arrayBuffer()), { "content-type": "application/octet-stream" });
-    console.log(`uploaded: versionCode ${bundle.versionCode}, sha256 ${bundle.sha256}`);
+    let bundle: { versionCode: number; sha256?: string };
+    if (promote) {
+      bundle = { versionCode: Number(promote) };
+      console.log(`promoting existing versionCode ${promote} (no upload)`);
+    } else {
+      const aab = Bun.file(aabPath);
+      console.log(`uploading ${aabPath} (${(aab.size / 1024).toFixed(1)} KB)...`);
+      bundle = await call<{ versionCode: number; sha256: string }>("POST", `${upload}/edits/${edit.id}/bundles?uploadType=media`,
+        new Uint8Array(await aab.arrayBuffer()), { "content-type": "application/octet-stream" });
+      console.log(`uploaded: versionCode ${bundle.versionCode}, sha256 ${bundle.sha256}`);
+    }
     const staged = status === "completed" && fraction > 0;
     const entry = { name: `${bundle.versionCode}`, versionCodes: [String(bundle.versionCode)], status: staged ? "inProgress" : status,
       ...(staged ? { userFraction: fraction } : {}),
