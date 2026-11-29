@@ -41,6 +41,13 @@ git tag -a v1.2.0-RC1 -m "Release notes shown in Play (500 characters, German)" 
 - **Secrets:** `PLAY_UPLOAD_KEYSTORE_B64` (`base64 -w0 android/teeth-upload.keystore`), `PLAY_UPLOAD_KEY_PASSWORD` (from `android/upload-key.txt`), `PLAY_SERVICE_ACCOUNT_JSON`. The signed bundle is kept as a workflow artifact for 30 days.
 - **Gate:** remove the required reviewer under Settings > Environments > `play-production` to let production tags go out unattended.
 
+## Store listing and open testing (Google Play)
+
+- **Listing as code:** `android/store/de-DE/` holds the German texts (`title.txt` <= 30, `short.txt` <= 80, `full.txt` <= 4000 characters), the 512x512 icon, the 1024x500 feature graphic and four 1080x1920 phone screenshots (rendered from the real app with animals and timer states). `bun android/play-listing.ts --email <contact> [--dry-run]` replaces the listing on Play with them and sets the website; Play refuses the commit without a contact email.
+- **Privacy policy:** `public/privacy.html` (German and English) is published at https://lordvlad.github.io/teeth/privacy.html; enter that URL in Play Console > App content > Privacy policy.
+- **Check a track without releasing:** `bun android/play-upload.ts --track beta --dry-run` uploads, assigns and asks Play to validate, then discards the edit. Internal and closed testing (`internal`, `alpha`) accept releases early; open testing (`beta`) and production fail at the assignment ("Precondition check failed") until every "Set up your app" task in Play Console is done (content rating, target audience and content, data safety, privacy policy URL, ads, app access, store listing). Those forms have no API.
+- **Switch release candidates to open testing:** once the dry run passes, set the repository variable `PLAY_TEST_TRACK` to `beta` (Settings > Secrets and variables > Actions > Variables); `-RC` tags then go to open testing instead of internal.
+
 ## Homelab
 
 systemd user unit `~/.config/systemd/user/teeth.service` (`PORT=8791`), published as Tailscale Service `svc:teeth` -> https://teeth.anchovy-crocodile.ts.net/ via `tailscale serve --service=svc:teeth --https=443 --bg http://127.0.0.1:8791`. Static files need no restart.

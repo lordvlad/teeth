@@ -6,6 +6,7 @@
     "start": "bun src/server.ts",
     "android": "bun android/build.ts",
     "bundle": "bun android/bundle.ts",
-    "play": "bun android/play-upload.ts"
+    "play": "bun android/play-upload.ts",
+    "listing": "bun android/play-listing.ts"
   }
 }
