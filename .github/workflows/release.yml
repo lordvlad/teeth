@@ -108,7 +108,9 @@ jobs:
           ROLLOUT: ${{ vars.PLAY_ROLLOUT_FRACTION }}
         run: |
           [ -n "$PLAY_SERVICE_ACCOUNT_JSON" ] || { echo "::error::secret PLAY_SERVICE_ACCOUNT_JSON is not set"; exit 1; }
-          # The tag message (annotated tags) becomes the Play release notes.
+          # The tag message (annotated tags) becomes the Play release notes. actions/checkout turns the tag into a plain ref to the
+          # commit, so fetch the real tag object again first (otherwise the commit message would be used).
+          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
           export RELEASE_NOTES="$(git tag -l --format='%(contents)' "$GITHUB_REF_NAME")"
           args=(--track "$TRACK" --status completed)
           if [ "$TRACK" = production ] && [ -n "$ROLLOUT" ]; then args+=(--fraction "$ROLLOUT"); fi
