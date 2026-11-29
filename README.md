@@ -9,9 +9,37 @@ Kids' tooth brushing timer: single-page, offline-first PWA (`public/`) plus a We
 - **Animals:** the circle shows a lion, tiger cub, cheetah, kitten, bulldog pup, wolf pup, bear cub, black bear or sloth; swipe left/right on it, tap the subtle chevrons at its sides, or press the arrow keys before starting to change it (all three are idle-only, the chevrons hide while a run is active). The choice is remembered (`localStorage`). `design/animals.py` draws them all (full standalone SVGs in `design/<id>.svg`); `python3 design/animals.py --apply` regenerates the shared mouth/teeth and the `ANIMALS` data in `public/index.html`. All animals share the same mouth and 16 teeth, so the highlight logic is identical.
 - **Download:** the icon bottom left appears when `teeth.apk` is reachable (browser only).
 
+## Google Play bundle
+
+`bun run bundle` (= `bun android/bundle.ts`) builds `android/dist/teeth.aab`: aapt2 (proto) + javac + D8 + bundletool + jarsigner, no Gradle. It targets API 36 (Play's requirement for new apps and updates since 2026-08-31) and needs a platform and build-tools >= 36 in the SDK; bundletool 1.18.3 is downloaded to `$ANDROID_HOME/bundletool/` on first use.
+
+- **Upload key:** created on the first run as `android/teeth-upload.keystore` (PKCS12, RSA 4096, alias `teeth-upload`) with a random password in `android/upload-key.txt`. Both are gitignored: back them up. Register the key (its SHA-256 is printed at the end of the build) as the upload key in Play Console; Play re-signs the APKs it serves with its own app-signing key, so a Play install can't be updated over the sideloaded `teeth.apk` (and vice versa).
+- **versionCode / versionName:** `APP_VERSION_CODE` (default 1) must grow with every upload; `APP_VERSION_NAME` defaults to `1.<code>`.
+- **Upload:** `bun run play [--track internal] [--status draft|completed] [--fraction 0.2] [--notes "..."]` uploads `android/dist/teeth.aab` through the Publishing API. It needs the app to exist in Play Console and a service-account key (`PLAY_SERVICE_ACCOUNT_JSON`, or the file `~/.config/teeth/play-service-account.json`) whose account was invited under Users and permissions (desktop view) with release rights. Play only takes draft releases until an app has been published once: a `completed` request that gets that rejection is retried as a draft with a CI warning. Keep the key out of the repo.
+- **Edge-to-edge:** at target 35+ Android draws under the system bars, so `MainActivity` pads the WebView by the system-bar and cutout insets (only when the app targets 35+; the sideload APK still targets 34 and is unchanged).
+
 ## Publish
 
 Push to `main`; `.github/workflows/pages.yml` builds the APK and deploys `public/` to https://lordvlad.github.io/teeth/ (repo Settings > Pages > Source: GitHub Actions). CI signs the APK with the secret `ANDROID_KEYSTORE_B64` (`base64 -w0 android/teeth-debug.keystore`); without it every build gets a throwaway key and can't update an installed copy.
+
+## Releases (Google Play)
+
+`.github/workflows/release.yml` runs on tags `v*` (the commit must be on `main`):
+
+| tag | track | environment | GitHub Release |
+|---|---|---|---|
+| `v1.2.0` | production | `play-production` (required reviewer: approve the run in the Actions tab) | release |
+| `v1.2.0-RC1`, `-rc.2`, `-beta.1`, ... | `internal` (repo variable `PLAY_TEST_TRACK` = `alpha` for closed or `beta` for open testing) | `play-testing` | pre-release |
+
+```bash
+git tag -a v1.2.0-RC1 -m "Release notes shown in Play (500 characters, German)" && git push origin v1.2.0-RC1
+```
+
+- **Versions:** versionName is the tag without `v`; versionCode is `100 + run number` of the workflow, so it only ever grows (2..99 stay free for manual uploads).
+- **Release notes:** the annotated tag message, sent as `de-DE`.
+- **Staged production rollout:** set the repository variable `PLAY_ROLLOUT_FRACTION` (e.g. `0.2`); production then goes out to that share of users and you raise it in Play Console.
+- **Secrets:** `PLAY_UPLOAD_KEYSTORE_B64` (`base64 -w0 android/teeth-upload.keystore`), `PLAY_UPLOAD_KEY_PASSWORD` (from `android/upload-key.txt`), `PLAY_SERVICE_ACCOUNT_JSON`. The signed bundle is kept as a workflow artifact for 30 days.
+- **Gate:** remove the required reviewer under Settings > Environments > `play-production` to let production tags go out unattended.
 
 ## Homelab
 

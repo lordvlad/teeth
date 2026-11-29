@@ -5,3 +5,6 @@ android/assets/
 android/*.keystore
 *.b64.txt
 public/teeth.apk
+android/upload-key.txt
+*.aab
+android/dist/

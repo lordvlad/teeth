@@ -1,4 +1,4 @@
-package app.teeth;
+package com.github.lordvlad.teeth;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -51,6 +51,16 @@ public class MainActivity extends Activity {
             web.setHapticFeedbackEnabled(false);
         }
         setContentView(web);
+        // Targeting API 35+ makes Android draw edge-to-edge: keep the page out from under the status/navigation bars and the cutout.
+        if (Build.VERSION.SDK_INT >= 35 && getApplicationInfo().targetSdkVersion >= 35) {
+            web.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+                @Override public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
+                    android.graphics.Insets i = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                    v.setPadding(i.left, i.top, i.right, i.bottom);
+                    return WindowInsets.CONSUMED;
+                }
+            });
+        }
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
