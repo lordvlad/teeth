@@ -180,7 +180,7 @@
 <div id="opts"><label for="dur" aria-label="Putzzeit"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 8.5V13l3 2M9.5 2.5h5"/></svg></label>
   <select id="dur"><option value="60">1:00</option><option value="120">2:00</option><option value="150" selected>2:30</option><option value="180">3:00</option><option value="240">4:00</option></select>
 </div>
-<a id="apkBtn" class="corner" hidden href="teeth.apk" download="teeth.apk" data-i18n-label="apk"><svg viewBox="0 0 48 48" fill="none" stroke="#1b2a6b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 7 V31 M13 21 L24 32 L35 21 M9 41 H39"/></svg></a>
+<a id="apkBtn" class="corner" hidden href="guide.html" data-i18n-label="apk"><svg viewBox="0 0 48 48" fill="none" stroke="#1b2a6b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 7 V31 M13 21 L24 32 L35 21 M9 41 H39"/></svg></a>
 <button id="heartBtn" class="corner" hidden data-i18n-label="donate"><svg viewBox="0 0 48 48" stroke="#1b2a6b" stroke-width="4" stroke-linejoin="round"><path d="M24 41 C10 31 4 24 4 16 C4 9 9 5 15 5 C19 5 22 7 24 11 C26 7 29 5 33 5 C39 5 44 9 44 16 C44 24 38 31 24 41 Z" fill="#ff4d8d"/></svg></button>
 
 <div id="donate" hidden>
@@ -210,9 +210,9 @@
   const $ = id => document.getElementById(id);
   // ---- UI strings (de/en); data-i18n sets textContent, data-i18n-label sets aria-label + title ----
   const STRINGS = {
-    de: { prev: "Vorheriges Tier", next: "Nächstes Tier", apk: "Android-App herunterladen", donate: "Spendiere uns einen Kaffee", kofi: "Auf Ko-fi unterstützen", close: "Schließen", answer: "Antwort",
+    de: { prev: "Vorheriges Tier", next: "Nächstes Tier", apk: "Android-App holen", donate: "Spendiere uns einen Kaffee", kofi: "Auf Ko-fi unterstützen", close: "Schließen", answer: "Antwort",
           gate: "Für Erwachsene: Löse die Aufgabe, um fortzufahren." },
-    en: { prev: "Previous animal", next: "Next animal", apk: "Download the Android app", donate: "Buy me a coffee", kofi: "Support on Ko-fi", close: "Close", answer: "Answer",
+    en: { prev: "Previous animal", next: "Next animal", apk: "Get the Android app", donate: "Buy me a coffee", kofi: "Support on Ko-fi", close: "Close", answer: "Answer",
           gate: "For grown-ups: solve this to continue." },
   };
   const T = STRINGS[document.documentElement.lang] || STRINGS.en;
@@ -439,8 +439,8 @@
   const showHeart = () => { $("heartBtn").hidden = !(androidApp || location.protocol === "https:" || navigator.serviceWorker?.controller); };
   navigator.serviceWorker?.addEventListener("controllerchange", showHeart);
   showHeart();
-  // The APK only exists where it was built (GitHub Pages CI, or a local `bun android/build.ts`), so probe for it.
-  if (!androidApp) fetch("teeth.apk", { method: "HEAD" }).then(r => { $("apkBtn").hidden = !r.ok; }).catch(() => {});
+  // The guide (Play beta group + APK alternative) is for browsers only; the app itself has no such button.
+  if (!androidApp) $("apkBtn").hidden = false;
 
   // Inside the APK the WebView serves the assets itself, so no service worker there.
   if ("serviceWorker" in navigator && !androidApp) navigator.serviceWorker.register("sw.js").catch(() => {});
