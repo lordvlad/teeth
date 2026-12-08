@@ -68,7 +68,12 @@ def teeth():
     return "\n".join(out)
 
 
-MOUTH_DEFS = '''<defs>
+MOUTH_PATH = "M205 478 C200 420 262 396 385 396 C508 396 570 420 565 478 C562 572 484 642 385 642 C286 642 208 572 205 478 Z"
+
+# Layer order: head art (back) < mouth cavity < teeth < lips/face (back drawn again with the mouth opening cut out, plus the
+# mouth outline) < front details. The teeth therefore never sit on top of the lips or the face.
+MOUTH_DEFS = f'''<defs>
+  <mask id="lipMask" maskUnits="userSpaceOnUse" x="0" y="0" width="768" height="1024"><rect width="768" height="1024" fill="#fff"/><path d="{MOUTH_PATH}" fill="#000"/></mask>
   <radialGradient id="mouthG" cx="50%" cy="48%" r="60%"><stop offset="0" stop-color="#8e2a38"/><stop offset=".55" stop-color="#b3434e"/><stop offset="1" stop-color="#c4545c"/></radialGradient>
   <linearGradient id="tongueG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb8d8d"/><stop offset="1" stop-color="#f4707a"/></linearGradient>
   <clipPath id="mouthClip"><path d="M205 478 C200 420 262 396 385 396 C508 396 570 420 565 478 C562 572 484 642 385 642 C286 642 208 572 205 478 Z"/></clipPath>
@@ -92,6 +97,10 @@ MOUTH = f'''<g stroke-linejoin="round" stroke-linecap="round">
 
 
 # ------------------------------------------------------------------ per-animal art
+LIPS = f'''<use href="#aniBack" mask="url(#lipMask)"/>
+<path d="{MOUTH_PATH}" fill="none" stroke="#8f3a24" stroke-width="7" stroke-linejoin="round"/>'''
+
+
 def mirror(svg):
     """Right-hand copy of left-hand art: mirror around the head's centre line x=385."""
     return f'<g transform="translate(770 0) scale(-1 1)">{svg}</g>'
@@ -394,8 +403,9 @@ def full_svg(body, back, front):
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 1024" width="768" height="1024">
 {MOUTH_DEFS}
 {body}
-{back}
+<g id="aniBack">{back}</g>
 {MOUTH}
+{LIPS}
 {front}
 </svg>
 '''
@@ -419,7 +429,7 @@ if __name__ == "__main__":
         s = open(p).read()
         a, b = "<!-- animals:begin -->", "<!-- animals:end -->"
         i, j = s.index(a) + len(a), s.index(b)
-        shared = f'\n{MOUTH_DEFS}\n    <g id="aniBack"></g>\n{MOUTH}\n    <g id="aniFront"></g>\n    '
+        shared = f'\n{MOUTH_DEFS}\n    <g id="aniBack"></g>\n{MOUTH}\n{LIPS}\n    <g id="aniFront"></g>\n    '
         s = s[:i] + shared + s[j:]
         a, b = "/* animals:begin */", "/* animals:end */"
         i, j = s.index(a) + len(a), s.index(b)
