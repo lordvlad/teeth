@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates the animal artwork: the original lion plus tiger cub, cheetah, kitten, bulldog pup, wolf pup, bear cub, black bear and sloth.
+"""Generates the animal artwork: the original lion plus tiger cub, cheetah, kitten, bulldog pup, wolf pup, bear cub, black bear and raccoon.
 
   python3 design/animals.py          -> design/<id>.svg (full animal, 768x1024, standalone) for every animal
   python3 design/animals.py --apply  -> also rewrites two generated regions in public/index.html:
@@ -167,10 +167,10 @@ PAL = {
                    rim="#302a2f", face=("#4c454a", "#443d42", "#3b353a"), patch="#d6b588", brow="#d0a874", eye="#f2e3c9", cheek="#d98c8c",
                    nose="#17111a", noseLine="#08050a", noseHi="#5e535b", line="#1b161b", dot="#1b161b", chin="#a8947e",
                    body=("#4a4348", "#3c363b"), haunch="#443d42", paw="#5b535a"),
-    "sloth": P(ol="#5a4128", earO="#cdb894", earI="#9a7c58", earLine="#5a4128",
-               rim="#bda47d", face=("#dccaa8", "#d2bf9c", "#c9b490"), patch="#f1e5cc", brow="#8c7458", eye="#fbefd4", cheek="#e8a99c",
-               nose="#3a2a1e", noseLine="#1d130b", noseHi="#7d6b58", line="#5a4128", dot="#5a4128", chin="#6a4e30",
-               body=("#d3be99", "#c0a67d"), haunch="#cdb690", paw="#b39a74"),
+    "raccoon": P(ol="#3d4048", earO="#8a8d94", earI="#2f3138", earLine="#3d4048",
+                 rim="#7e8189", face=("#adb0b7", "#a2a5ac", "#969aa1"), patch="#f4f4f1", brow="#5a5e67", eye="#f2e3c9", cheek="#e9a7a8",
+                 nose="#1e1b20", noseLine="#0a090c", noseHi="#6a6870", line="#3d4048", dot="#3d4048", chin="#50545c",
+                 body=("#9a9da4", "#8a8d94"), haunch="#94979e", paw="#4a4d55"),
     "bear": P(ol="#6b3a1a", ruff=("#b87440", "#a5622e"), ruffLine="#cf8e5a", earO="#b87440", earI="#e9b98a", earLine="#6b3a1a",
               rim="#a5622e", face=("#d89c64", "#cf9057", "#c78649"), patch="#f0d0a8", brow="#8a5028", eye="#3a2214", cheek="#e8957a",
               nose="#3a2214", noseLine="#1f1209", noseHi="#7a5a46", line="#6b3a1a", dot="#6b3a1a", chin="#7a4420",
@@ -379,24 +379,22 @@ def blackbear():
     return body_generic("blackbear", c, tail, over=over), back, front
 
 
-def sloth():
-    c = PAL["sloth"]
-    mask = f'<ellipse cx="284" cy="338" rx="56" ry="30" transform="rotate(26 284 338)" fill="#6a4f33" stroke="none"/>'
-    fur = (f'<path d="M168 470 L196 482 L172 500 L200 514 L178 534 M200 548 L226 558" fill="none" stroke="{c["rim"]}" stroke-width="6" opacity=".9"/>')
-    forehead = f'{mask}{mirror(mask)}<g>{fur}{mirror(fur)}</g>'
-    ears = f'<circle cx="212" cy="318" r="26" fill="{c["earO"]}"/><circle cx="214" cy="321" r="14" fill="{c["earI"]}" stroke-width="3.5"/>'
-    back, front = head_generic("sloth", c, ears, NOSES["oval"](c), forehead=forehead, patch=(385, 510, 190, 142))
-    claws = ""
-    for x, y, d in [(232, 944, -1), (252, 950, 0), (272, 944, 1), (500, 944, -1), (524, 950, 0), (544, 944, 1), (300, 958, -1), (330, 962, 0), (360, 958, 1), (428, 958, -1), (458, 962, 0), (488, 958, 1)]:
-        path = f"M{x} {y} q{d * 5} 22 {d * 10 + 2} 38"
-        claws += f'<path d="{path}" fill="none" stroke="{c["ol"]}" stroke-width="13" stroke-linecap="round"/><path d="{path}" fill="none" stroke="#fff3da" stroke-width="7" stroke-linecap="round"/>'
-    tail = f'<ellipse cx="572" cy="846" rx="26" ry="18" fill="{c["body"][1]}" stroke="{c["ol"]}" stroke-width="5"/>'
-    fuzz = f'<path d="M262 790 L276 804 M236 826 L252 838 M512 790 L498 804 M538 826 L522 838" fill="none" stroke="{c["rim"]}" stroke-width="6" opacity=".8"/>'
-    return body_generic("sloth", c, tail, fuzz + claws), back, front
+def raccoon():
+    c = PAL["raccoon"]
+    # dark bandit mask over the eyes (the closed-eye arcs are drawn light on top of it), a dark stripe down the forehead, light cheek fur
+    mask = '<ellipse cx="284" cy="338" rx="66" ry="36" transform="rotate(-14 284 338)" fill="#26282e" stroke="none"/>'
+    stripe = '<path d="M385 236 C372 262 372 300 380 336 L390 336 C398 300 398 262 385 236 Z" fill="#4a4d55" stroke="none"/>'
+    fur = f'<path d="M168 456 L196 468 L170 486 L200 500 L176 520 M200 536 L226 548" fill="none" stroke="#d4d6db" stroke-width="6"/>'
+    forehead = f'{stripe}{mask}{mirror(mask)}<g>{fur}{mirror(fur)}</g>'
+    back, front = head_generic("raccoon", c, EARS["bear"](c), NOSES["oval"](c), forehead=forehead, patch=(385, 508, 192, 150))
+    rings = "".join(f'<path d="M{x} {y} q22 -8 44 0 l-2 14 q-20 -8 -40 0 Z" fill="#2f3138" stroke="none"/>' for x, y in [(552, 818), (556, 842)])
+    tail = f'<ellipse cx="572" cy="842" rx="28" ry="22" fill="{c["body"][1]}" stroke="{c["ol"]}" stroke-width="5"/>{rings}'
+    claws = f'<path d="M232 944 q-4 18 -2 32 M262 950 q0 18 2 30 M500 944 q4 18 2 32 M530 950 q0 18 -2 30" fill="none" stroke="{c["ol"]}" stroke-width="7" stroke-linecap="round"/>'
+    return body_generic("raccoon", c, tail, claws), back, front
 
 
-ORDER = ["lion", "tiger", "cheetah", "kitten", "bulldog", "wolf", "bear", "blackbear", "sloth"]
-BUILDERS = {"lion": lion, "tiger": tiger, "cheetah": cheetah, "kitten": kitten, "bulldog": bulldog, "wolf": wolf, "bear": bear, "blackbear": blackbear, "sloth": sloth}
+ORDER = ["lion", "tiger", "cheetah", "kitten", "bulldog", "wolf", "bear", "blackbear", "raccoon"]
+BUILDERS = {"lion": lion, "tiger": tiger, "cheetah": cheetah, "kitten": kitten, "bulldog": bulldog, "wolf": wolf, "bear": bear, "blackbear": blackbear, "raccoon": raccoon}
 
 
 def full_svg(body, back, front):
