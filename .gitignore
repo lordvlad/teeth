@@ -8,3 +8,4 @@ public/teeth.apk
 android/upload-key.txt
 *.aab
 android/dist/
+__pycache__/
